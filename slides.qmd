@@ -771,7 +771,7 @@ This is not the only way (or even the best way) to work through an analysis proj
 - Using **snippets** to create shortcuts for code you use often
 - Creating **functions** to cut down on repetitive coding tasks
 - Using the [`starter`](https://www.danieldsjoberg.com/starter/) package to save your project template
-- Using **.git**/**GitHub** for document version control
+- Using **.git**/**GitHub** for document version control ([usethis](https://usethis.r-lib.org/) package)
 - Using the [`renv`](https://rstudio.github.io/renv/articles/renv.html) package to create a more reproducible environment for your RStudio project
 - Explore the millions of R packages that make your analysis life easier ☀️
 :::
