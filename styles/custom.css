@@ -1,0 +1,77 @@
+
+.fake-bullet-box {
+  display: block;
+  position: absolute;
+  inset: -0.25em;
+  border: 4px solid #B31B1B;
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+.column {
+  position: relative;
+}
+
+li:has(.fake-bullet-box) {
+  list-style: none;
+}
+
+.reveal .wide-mermaid {
+  width: 90%;
+  margin: 0 auto;
+}
+
+.reveal .wide-mermaid .mermaid svg {
+  width: 100% !important;
+  height: auto !important;
+}
+
+.flow-row {
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  gap: 22px;
+  margin-top: 32px;
+  font-size: 1em;
+}
+
+.flow-box-red {
+  border: 2px solid #000;
+  border-radius: 8px;
+  padding: 14px 20px;
+  background: #B31B1B50;
+  color: #000;
+  white-space: nowrap;
+}
+
+.flow-box-orange {
+  border: 2px solid #000;
+  border-radius: 8px;
+  padding: 14px 20px;
+  background: #E8772250;
+  color: #000;
+  white-space: nowrap;
+}
+
+.flow-box-grey {
+  border: 2px solid #000;
+  border-radius: 8px;
+  padding: 14px 20px;
+  background: #c9c9c9;
+  color: #000;
+  white-space: nowrap;
+}
+
+.flow-arrow {
+  font-size: 1.4em;
+  color: #000;
+}
+
+.reveal pre {
+  overflow: visible !important;
+  max-height: none !important;
+}
+
+.reveal pre code {
+  max-height: none !important;
+}

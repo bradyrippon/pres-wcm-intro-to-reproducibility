@@ -1,0 +1,786 @@
+---
+title: "Intro to Reproducibility in Statistical Research"
+author: "Brady Rippon"
+date: "2026-06-11"
+format:
+  revealjs:
+    css: styles/custom.css
+    output-file: "slides-rendered"
+    footer: "WCM Biostatistics Summer Internship Program"
+    logo: images/wcmlogo.png
+    slide-number: c/t
+    code-line-numbers: true
+    incremental: false
+    width: 1600
+    height: 900
+    margin: 0.05
+title-slide-attributes:
+  data-footer: "false"
+  data-background-color: "lightblue"
+---
+
+```{r}
+
+## set parameters for directory images ----------
+
+dir_style <- c(
+  "
+background: #ededed;
+color: black;
+padding: 24px 24px;
+font-family: monospace;
+font-size: 30px;
+line-height: 1.25;
+border: 2.5px solid black;
+border-radius: 4px;
+width: fit-content;
+white-space: pre;
+  "
+)
+
+# dir_style <- c(
+#   "
+# background: #575757;
+# color: white;
+# padding: 12px 12px;
+# font-family: monospace;
+# font-size: 24px;
+# line-height: 1.25;
+# border: 2.5px solid black;
+# border-radius: 4px;
+# width: fit-content;
+# white-space: pre;
+#   "
+# )
+
+```
+
+## Hello!
+
+:::: {.columns}
+
+::: {.column width="40%"}
+![](images/headshot.jpg)
+:::
+
+::: {.column width="60%"}
+
+<br>
+
+### Who is this guy?
+
+- Research Biostatistician at Weill Cornell Medicine (2021-Present) and Columbia University, Mailman School of Public Health (2018-2021)
+- Adjunct instructor for Statistical Computing with SAS at Columbia University
+- R lover and advocate for ethical coding 👼
+- Check out [my website](https://bradyrippon.com/) for more info!
+:::
+
+::::
+
+---
+
+## What is Reproducibility?
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%"}
+### For others
+
+- If someone else runs your code, will they get the same result you did?
+- Growing interest in **open science** and **publicly available data** as a movement in medical research
+- Research is iterative, your work may be the basis of someone else's future work. 
+
+:::
+
+::: {.column width="50%"}
+
+### For yourself
+
+- If **_you_** run your code one day, will **_you_** get the same result the next day?
+- Beyond just your code, is your **process** iterative? How easily can you recreate your work from project to project?
+- If you are working on many projects at once, how can your work be standardized?
+- <span class="fake-bullet-box"></span>
+
+<div 
+  style="
+  text-align: center;
+  color: #B31B1B;
+  font-weight: bold;
+">
+  Today's focus!
+</div>
+:::
+
+::::
+
+---
+
+## A Cautionary Tale 
+
+<!-- bottom image -->
+![](images/this_is_fine.jpg){fig-align="center"}
+
+<!-- top image -->
+![](images/bad_docs.png){style="position: absolute; top: 150px; left: 535px; width: 15%; border: 1px solid black; z-index: 2;"}
+
+---
+
+## RStudio Projects
+
+<br>
+In R, you often have to interact with files on your computer (importing datasets, saving figures, knitting reports, etc.), which will either require you to <span style="color: #B31B1B;">set your working directory manually</span> or <span style="color: #E87722;">enter a long file path manually</span>.
+
+<br>
+```{r}
+
+here::here("functions", "flow_diagram.R") |> source()
+
+flow_diagram_red(
+  c(
+    "Open R Session",
+    "<code>setwd()</code>",
+    "Import <code>dataset.csv</code> in directory"
+  )
+)
+
+flow_diagram_orange(
+  c(
+    "Open R Session",
+    "Import <code>C:\\Users\\Documents\\Projects\\dataset.csv</code> directly"
+  )
+)
+
+```
+
+<br>
+Both would be unstable if you ever moved your files or worked on a different computer 🪦
+
+---
+
+## RStudio Projects
+
+<br>
+Create your work inside an **RStudio Project** to avoid this confusion. Click the <span style="color: #B31B1B;">**Create a project**</span> icon below **File** and start your project in a new or existing directory.
+
+<br>
+To open your project, double click the <span style="color: #B31B1B;">**.Rproj**</span> that's now created in your folder. 
+
+<br>
+Benefits of working with **RStudio Projects** include:
+
+- The project directory is always the current working directory
+- New RStudio session every time when project is opened
+- Multiple RStudio projects can run simultaneously in different sessions
+
+---
+
+## RStudio Projects
+
+:::: {.columns}
+::: {.column width="75%"}
+<br>
+The [`here`](https://here.r-lib.org/) package is an even more robust way of handling your project directories. 
+
+You can always point to your project directory with `here::here()` (event when the working directory changes or you run your code in a different IDE).
+:::
+
+::: {.column width="25%"}
+![](images/here_package.png){width=100%}
+:::
+::::
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| echo: true
+#| eval: false
+
+# open the project displayed on the right
+library(readr)
+library(here)
+
+data <- here("data/dataset.csv") |> read_csv()
+
+# The dataframe will now exist in your environment!
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+
+dir_layout <- htmltools::HTML(
+  "
+📁 project-folder
+├── 📁 code
+│   └── 📄 data_cleaning.R
+├── 📁 data
+│   └── 📄 <span style='color:#B31B1B;'>dataset.csv</span>
+└── 📦 project.Rproj
+  "
+)
+
+htmltools::div(style = dir_style, dir_layout)
+
+```
+:::
+::::
+
+---
+
+## How to Organize Your Project
+
+:::: {.columns}
+::: {.column width="67%"}
+
+To the right, you can see one example for how you might set up your project directory. This is a design that has worked for me, you should figure out what works for **you**.
+
+<br>
+
+#### Using your template
+
+- Create a folder that contains all your template files/folders and copy & paste it for each new use (crude, but easy)
+- Use an R package ([`starter`](https://www.danieldsjoberg.com/starter/)) that can deploy your project template (preferred, but steeper programming learning curve)
+
+:::
+
+::: {.column width="33%"}
+```{r}
+#| echo: false
+
+dir_layout <- htmltools::HTML(
+  "
+📁 project
+├── 📁 code
+├── 📁 data
+│   └── 📁 raw
+├── 📁 documents
+│   ├── 📁 abstracts
+│   ├── 📁 manuscripts
+│   │   └── 📁 published
+│   ├── 📁 records
+│   └── 📁 zips
+├── 📁 figures
+├── 📁 reports
+├── 📄 notes.docx
+└── 📦 project.Rproj
+  "
+)
+
+htmltools::div(style = dir_style, dir_layout)
+
+```
+:::
+::::
+
+---
+
+## Reporting Results
+
+<br>
+You should **always avoid** manually creating descriptive summary tables
+
+- Time consuming
+- Susceptible to human error
+- If your sample data ever changes in size (even slightly), you'll have to compute every number in the table again 🪦
+  
+<br>
+There are many packages that can automate this process for you! We recommend that you explore the [`gt`](https://gt.rstudio.com/) / [`gtsummary`](https://www.danieldsjoberg.com/gtsummary/) packages.
+
+---
+
+## Reporting Results
+
+:::: {.columns}
+::: {.column width="75%"}
+<br>
+The [`gtsummary`](https://www.danieldsjoberg.com/gtsummary/) package provides a consistent method for producing publication-read analysis and summary tables. 
+
+There are many different customization options available!
+:::
+
+::: {.column width="25%"}
+![](images/gtsummary_logo.png){width=50%}
+:::
+::::
+
+:::: {.columns}
+::: {.column width="50%"}
+
+<br>
+
+#### Descriptive summary table
+
+```{r}
+#| echo: TRUE
+#| eval: FALSE
+
+library(gtsummary)
+
+trial |> 
+  select(trt, age, grade, response) |> 
+  tbl_summary(by = trt) |> # stratification
+  add_overall() |>         # add column
+  add_n() |>               # add column
+  add_p()                  # add hypothesis tests
+
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+
+library(gtsummary)
+
+# descriptive summary table
+trial |> 
+  select(trt, age, grade, response) |> 
+  tbl_summary(by = trt) |> 
+  add_overall() |> 
+  add_n() |> 
+  add_p()
+
+```
+:::
+::::
+
+---
+
+## Reporting Results
+
+:::: {.columns}
+::: {.column width="50%"}
+
+#### Regression models
+
+```{r}
+#| echo: TRUE
+#| eval: FALSE
+
+# model 1
+tbl_response <- 
+  glm(
+    response ~ trt + grade, trial, 
+    family = binomial
+  ) |> 
+  tbl_regression(exponentiate = TRUE)
+
+# model 2
+tbl_death <- 
+  glm(
+    death ~ trt + grade, trial, 
+    family = binomial
+  ) |> 
+  tbl_regression(exponentiate = TRUE)
+
+# stack two tables together
+list(tbl_response, tbl_death) |> 
+  tbl_stack(
+    group_header = c("Tumor Response", "Death")
+  ) |> 
+  bold_labels()
+
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+
+# model 1
+tbl_response <- 
+  glm(
+    response ~ trt + grade, trial, 
+    family = binomial
+  ) |> 
+  tbl_regression(exponentiate = TRUE)
+
+# model 2
+tbl_death <- 
+  glm(
+    death ~ trt + grade, trial, 
+    family = binomial
+  ) |> 
+  tbl_regression(exponentiate = TRUE)
+
+# stack two tables together
+list(tbl_response, tbl_death) |> 
+  tbl_stack(
+    group_header = c("Tumor Response", "Death")
+  ) |> 
+  bold_labels()
+
+```
+:::
+::::
+
+---
+
+## Example Project
+
+<br>
+Mock analysis of the `trial` dataset seen in previous `gtsummary` example
+
+<br>
+
+```{r}
+#| echo: TRUE
+
+head(gtsummary::trial)
+
+```
+
+---
+
+## Example Project
+
+:::: {.columns}
+::: {.column width="55%"}
+
+<br>
+
+#### Part I: Create project
+
+- Name our project directory (**Trial Project**) and our RStudio project file (**trial.Rproj**)
+- Put raw data inside `/data/raw`
+- Put any supporting materials (protocols, relevant papers, analysis plans) in our `/documents` folders 
+- Make our first R script in our `/code` folder
+- As I speak with investigators, update `notes.docx` with meeting notes
+
+:::
+
+::: {.column width="45%"}
+```{r}
+#| echo: false
+
+dir_layout <- htmltools::HTML(
+  "
+📁 Trial Project
+├── 📁 code
+│   └── 📄 <span style='color:#B31B1B;'>01- data cleaning.R</span>
+├── 📁 data
+│   └── 📁 raw
+│   │   └── 📄 <span style='color:#B31B1B;'>trial.csv</span>
+├── 📁 documents
+│   ├── 📁 manuscripts
+│   ├── 📁 records
+│   │   └── 📄 <span style='color:#B31B1B;'>protocol.pdf</span>
+│   └── 📁 zips
+├── 📁 figures
+├── 📁 reports
+├── 📄 notes.docx
+└── 📦 trial.Rproj
+  "
+)
+
+htmltools::div(style = dir_style, dir_layout)
+
+```
+:::
+::::
+
+## Example Project
+
+:::: {.columns}
+::: {.column width="55%"}
+
+<br>
+
+#### Part II: Data cleaning
+
+```{r}
+#| echo: TRUE
+#| eval: FALSE
+
+## 01- data cleaning.R ----------
+
+library(here)
+library(readr)
+library(dplyr)
+
+# import data
+trial_raw <- here("data/raw/trial.csv") |> read_csv()
+
+# clean data
+trial <-
+  trial_raw |> 
+  janitor::clean_names() |> 
+  mutate(...) |> 
+  select(...) |> 
+  arrange(...) |> 
+  labelled::set_variable_labels(...)
+
+# export cleaned data
+trial |> saveRDS(file = here("data/[2026-06-11] trial.rds"))
+
+```
+
+:::
+
+::: {.column width="45%"}
+```{r}
+#| echo: false
+
+dir_layout <- htmltools::HTML(
+  "
+📁 Trial Project
+├── 📁 code
+│   └── 📄 <span style='color:#B31B1B;'>01- data cleaning.R</span>
+├── 📁 data
+│   ├── 📄 <span style='color:#B31B1B;'>[2026-06-11] trial.rds</span>
+│   └── 📁 raw
+│   │   └── 📄 <span style='color:#B31B1B;'>trial.csv</span>
+├── 📁 documents
+│   ├── 📁 manuscripts
+│   ├── 📁 records
+│   └── 📁 zips
+├── 📁 figures
+├── 📁 reports
+├── 📄 notes.docx
+└── 📦 trial.Rproj
+  "
+)
+
+htmltools::div(style = dir_style, dir_layout)
+
+```
+:::
+::::
+
+## Example Project
+
+:::: {.columns}
+::: {.column width="55%"}
+
+#### Part III: Summary tables
+
+```{r}
+#| echo: TRUE
+#| eval: FALSE
+
+## 02- summary tables.R ----------
+
+library(here)
+library(gtsummary)
+
+# import data
+trial <- readRDS(file = here("data/[2026-06-11] trial.rds"))
+
+# descriptive summary table
+tbl_1 <- trial |> 
+  select(trt, age, grade, response) |> 
+  tbl_summary(by = trt)
+
+# regression table
+tbl_2 <- 
+  glm(response ~ trt + grade, trial, family = binomial) |> 
+  tbl_regression(exponentiate = TRUE)
+
+# save tables
+list(summary = tbl_1, reg = tbl_2) |> 
+  saveRDS(
+    file = here("reports/tbls/[2026-06-11] tbls.rds")
+  )
+
+```
+
+:::
+
+::: {.column width="45%"}
+```{r}
+#| echo: false
+
+dir_layout <- htmltools::HTML(
+  "
+📁 Trial Project
+├── 📁 code
+│   ├── 📄 01- data cleaning.R
+│   └── 📄 <span style='color:#B31B1B;'>02- summary tables.R</span>
+├── 📁 data
+│   ├── 📄 <span style='color:#B31B1B;'>[2026-06-11] trial.rds</span>
+│   └── 📁 raw
+├── 📁 documents
+├── 📁 figures
+├── 📁 reports
+│   └── 📁 tbls
+│       └── 📄 <span style='color:#B31B1B;'>[2026-06-11] tbls.rds</span>
+├── 📄 notes.docx
+└── 📦 trial.Rproj
+  "
+)
+
+htmltools::div(style = dir_style, dir_layout)
+
+```
+:::
+::::
+
+## Example Project
+
+:::: {.columns}
+::: {.column width="55%"}
+
+#### Part IV: Create figures
+
+```{r}
+#| echo: TRUE
+#| eval: FALSE
+
+## 03- figures.R ----------
+
+library(here)
+library(ggplot2)
+
+# import data
+trial <- readRDS(file = here("data/[2026-06-11] trial.rds"))
+
+# boxplot
+trial_plot <- trial |> 
+  ggplot(aes(x = trt, y = age)) +
+  geom_boxplot() +
+  labs(x = "Treatment", y = "Age (years)") +
+  theme_minimal()
+
+# save figure
+ggsave(
+  filename = "[2026-06-11] boxplot.png",
+  plot = trial_plot,
+  path = here("figures"),
+  width = 6, height = 6, units = "in",
+  dpi = 300
+)
+
+```
+
+:::
+
+::: {.column width="45%"}
+```{r}
+#| echo: false
+
+dir_layout <- htmltools::HTML(
+  "
+📁 Trial Project
+├── 📁 code
+│   ├── 📄 01- data cleaning.R
+│   ├── 📄 02- summary tables.R
+│   └── 📄 <span style='color:#B31B1B;'>03- figures.R</span>
+├── 📁 data
+│   ├── 📄 <span style='color:#B31B1B;'>[2026-06-11] trial.rds</span>
+│   └── 📁 raw
+├── 📁 documents
+├── 📁 figures
+│   └── 📄 <span style='color:#B31B1B;'>[2026-06-11] boxplot.png</span>
+├── 📁 reports
+├── 📄 notes.docx
+└── 📦 trial.Rproj
+  "
+)
+
+htmltools::div(style = dir_style, dir_layout)
+
+```
+:::
+::::
+## Example Project
+
+:::: {.columns}
+::: {.column width="55%"}
+
+#### Part V: Create report
+
+```{r}
+#| echo: TRUE
+#| eval: FALSE
+
+## 10- report.Rmd ----------
+
+library(here)
+# ---
+
+# import materials
+tbls <- 
+  readRDS(file = here("reports/tbls/[2026-06-11] tbls.rds"))
+# ---
+
+# print out tables
+tbls$summary
+tbls$reg
+# ---
+
+# print out figure
+![](figures/[2026-06-11] boxplot.png)
+# ---
+
+## knit code chunks above to /reports ----------
+
+```
+
+:::
+
+::: {.column width="45%"}
+```{r}
+#| echo: false
+
+dir_layout <- htmltools::HTML(
+  "
+📁 Trial Project
+├── 📁 code
+│   ├── 📄 01- data cleaning.R
+│   ├── 📄 02- summary tables.R
+│   ├── 📄 03- figures.R
+│   └── 📄 <span style='color:#B31B1B;'>10- report.Rmd</span>
+├── 📁 data
+├── 📁 documents
+├── 📁 figures
+├── 📁 reports
+│   └── 📄 <span style='color:#B31B1B;'>[2026-06-11] report.html</span>
+├── 📄 notes.docx
+└── 📦 trial.Rproj
+  "
+)
+
+htmltools::div(style = dir_style, dir_layout)
+
+```
+:::
+::::
+
+---
+
+## Example Project
+
+#### Comments
+
+- <span style="color: #B31B1B;">**.Rmd**</span> file contains as little code as possible. Generating tables/analysis may be computationally intensive. Running that code directly in markdown every time you want to render your report is inefficient.
+- Tasks broken up into multiple <span style="color: #B31B1B;">**.R**</span> scripts. This is an optional design choice but can help you stay organized. 
+- Data, figures, and reports were all documented as `[YYYY-MM-DD] document.ext`. You can use other syntax styles, but it's good to have a system for naming files explicitly.
+
+<br>
+This is not the only way (or even the best way) to work through an analysis project in R. You should just adapt to a style and system that works for you!
+
+---
+
+## Other Improvements to Consider
+
+:::: {.columns}
+::: {.column width="80%"}
+
+<br>
+
+- Using **snippets** to create shortcuts for code you use often
+- Creating **functions** to cut down on repetitive coding tasks
+- Using the [`starter`](https://www.danieldsjoberg.com/starter/) package to save your project template
+- Using **.git**/**GitHub** for document version control
+- Using the [`renv`](https://rstudio.github.io/renv/articles/renv.html) package to create a more reproducible environment for your RStudio project
+- Explore the millions of R packages that make your analysis life easier ☀️
+:::
+::: {.column width="20%"}
+![](images/construction.gif){width=100%}
+:::
+::::
+
+---
+
+## Questions? {.center style="text-align:center; data-background-color: lightblue;"}
+
